@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use Illuminate\Auth\Events\Registered;
+use App\Services\EmailVerificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,8 +12,17 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 
+//use Illuminate\Auth\Events\Registered;
+
 class RegisteredUserController extends Controller
 {
+
+    public function __construct(
+        private EmailVerificationService $emailVerificationService,
+    )
+    {
+    }
+
     /**
      * Handle an incoming registration request.
      *
@@ -35,13 +44,15 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->string('password')),
         ]);
 
-        event(new Registered($user));
+        $this->emailVerificationService->sendCode($user);
+//        event(new Registered($user));
 
         Auth::login($user);
 
         return response()->json([
             'token' => $user->createToken('main')->plainTextToken,
-            'user' => $user
+            'user' => $user,
+            'verification_required' => true,
         ], 201);
     }
 }

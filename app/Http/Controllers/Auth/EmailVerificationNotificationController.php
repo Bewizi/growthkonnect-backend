@@ -3,23 +3,38 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Services\EmailVerificationService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class EmailVerificationNotificationController extends Controller
 {
+
+    public function __construct(
+        private EmailVerificationService $emailVerificationService,
+    )
+    {
+
+    }
+
     /**
      * Send a new email verification notification.
      */
-    public function store(Request $request): JsonResponse|RedirectResponse
+    public function store(Request $request): JsonResponse
     {
-        if ($request->user()->hasVerifiedEmail()) {
-            return redirect()->intended('/dashboard');
+        /** @var User $user */
+        $user = $request->user();
+
+        if ($user->email_verified_at !== null) {
+            return response()->json([
+                'message' => 'Email is already verified.',
+            ], 409);
         }
 
-        $request->user()->sendEmailVerificationNotification();
+        $this->emailVerificationService->sendCode($user);
 
-        return response()->json(['status' => 'verification-link-sent']);
+        return response()->json([
+            'status' => 'verification-code-sent',
+        ]);
     }
 }
