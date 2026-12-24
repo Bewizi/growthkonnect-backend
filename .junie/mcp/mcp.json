@@ -1,0 +1,11 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "/Users/chelseafc/Library/Application Support/Herd/bin/php85",
+            "args": [
+                "/Users/chelseafc/Documents/Development/growthkonnect-backend/artisan",
+                "boost:mcp"
+            ]
+        }
+    }
+}
