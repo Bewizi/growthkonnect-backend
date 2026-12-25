@@ -31,18 +31,25 @@ class RegisteredUserController extends Controller
     public function store(Request $request): JsonResponse
     {
         $request->validate([
+            'avatarUrl' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'fullName' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
             'phoneNumber' => ['required', 'string', 'max:255'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()]
         ]);
 
+        $avatarPath = $request->file('avatarUrl')?->store('avatars', 'public');
+
         $user = User::create([
+            'avatarUrl' => $avatarPath,
             'fullName' => $request->fullName,
             'email' => $request->email,
             'phoneNumber' => $request->phoneNumber,
             'password' => Hash::make($request->string('password')),
         ]);
+
+
+//        Storage::url($user->avatarUrl);
 
         $this->emailVerificationService->sendCode($user);
 //        event(new Registered($user));
