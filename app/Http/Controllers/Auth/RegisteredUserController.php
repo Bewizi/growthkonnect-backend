@@ -38,7 +38,7 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()]
         ]);
 
-        $avatarPath = $request->file('avatarUrl')?->store('avatars', 'public');
+        $avatarPath = $request->file('avatarUrl')?->store('avatars', 'r2');
 
         $user = User::create([
             'avatarUrl' => $avatarPath,
