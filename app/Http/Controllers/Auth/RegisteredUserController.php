@@ -31,7 +31,7 @@ class RegisteredUserController extends Controller
     public function store(Request $request): JsonResponse
     {
         $request->validate([
-            'avatarUrl' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'avatarUrl' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'fullName' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
             'phoneNumber' => ['required', 'string', 'max:255'],
