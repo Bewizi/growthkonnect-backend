@@ -38,10 +38,10 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()]
         ]);
 
-        $avatarPath = $request->file('avatarUrl')?->store('avatars', 'public');
+        $path = $request->file('avatarUrl')?->store('avatars', 'public');
 
         $user = User::create([
-            'avatarUrl' => $avatarPath,
+            'avatarUrl' => $path,
             'fullName' => $request->fullName,
             'email' => $request->email,
             'phoneNumber' => $request->phoneNumber,
@@ -49,6 +49,7 @@ class RegisteredUserController extends Controller
         ]);
 
 
+        $imageUrl = $user->avatarUrl ? Storage::disk('public')->url($user->avatarUrl) : null;
 //        Storage::url($user->avatarUrl);
 
         $this->emailVerificationService->sendCode($user);
@@ -58,7 +59,13 @@ class RegisteredUserController extends Controller
 
         return response()->json([
             'token' => $user->createToken('main')->plainTextToken,
-            'user' => $user,
+            'user' => [
+                'id' => $user->id,
+                'avatarUrl' => $imageUrl,
+                'fullName' => $user->fullName,
+                'email' => $user->email,
+                'phoneNumber' => $user->phoneNumber,
+            ],
             'verification_required' => true,
         ], 201);
     }
